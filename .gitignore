@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+.venv-standard/
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Frontend
+node_modules/
+dist/
+build/
+
+# PlatformIO
+**/.pio/
+
+# Local credentials and sensitive configuration
+.sf/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+**/*credentials*.json
+**/*secret*.json
+**/*service-account*.json
+**/serviceAccount*.json
+**/firebase-adminsdk*.json
+**/*mqtt*credential*
+**/*mqtt*secret*
+
+# Local IDE files and caches
+.vscode/
+.idea/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+coverage/
+.coverage
+*.log
+*.tmp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

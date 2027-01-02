@@ -22,6 +22,7 @@ import { HelpView, ProfileModal, SettingsView } from './components/SettingsHelpV
 import { TopBar } from './components/TopBar.jsx';
 import { VehicleDetailOverlay } from './components/VehicleDetailOverlay.jsx';
 import { VehiclesView } from './components/VehiclesView.jsx';
+import { LandingPage } from './components/LandingPage.jsx';
 import './style.css';
 
 function readStoredString(key, fallback) {
@@ -54,6 +55,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(true);
   const [notice, setNotice] = useState(null);
+  const [view, setView] = useState('landing');
   const [activePage, setActivePage] = useState('overview');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -382,6 +384,17 @@ function App() {
     }
   }, [refreshLiveTelemetry, showNotice]);
 
+  if (view === 'landing') {
+    return (
+      <LandingPage
+        onOpenDashboard={() => {
+          setView('dashboard');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
+      />
+    );
+  }
+
   return (
     <div className="kv-shell">
       <TopBar
@@ -394,6 +407,10 @@ function App() {
         onOpenMobile={() => setMobileNavOpen(true)}
         onCloseMobile={() => setMobileNavOpen(false)}
         onOpenProfile={() => setProfileOpen(true)}
+        onReturnLanding={() => {
+          setView('landing');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }}
         depotName={depotName}
       />
 

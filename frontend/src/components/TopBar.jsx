@@ -21,6 +21,7 @@ export function TopBar({
   onOpenMobile,
   onCloseMobile,
   onOpenProfile,
+  onReturnLanding,
   depotName = 'Central Delivery Hub',
 }) {
   const handleSelect = (id) => {
@@ -41,7 +42,8 @@ export function TopBar({
         <button
           type="button"
           className="kv-logo"
-          onClick={() => handleSelect('overview')}
+          onClick={() => (onReturnLanding ? onReturnLanding() : handleSelect('overview'))}
+          title={onReturnLanding ? 'Back to landing page' : undefined}
         >
           VoltOps
         </button>

@@ -618,20 +618,12 @@ export function getPlainStatus(snapshot) {
       detail: 'Currently charging.',
     };
   }
-  if (gap <= 0 || (snapshot.readiness?.ready && snapshot.batteryPct >= snapshot.targetPct - 5)) {
+  if (gap <= 0) {
     return {
       id: 'ready',
       label: 'Ready',
       tone: 'success',
       detail: 'Ready for departure.',
-    };
-  }
-  if (snapshot.batteryPct >= 70 && gap <= 15) {
-    return {
-      id: 'ready',
-      label: 'Ready',
-      tone: 'success',
-      detail: 'Battery is healthy for upcoming trips.',
     };
   }
   if (snapshot.isScheduled) {
@@ -650,12 +642,19 @@ export function getPlainStatus(snapshot) {
   };
 }
 
+export const BATTERY_BAND_COLORS = {
+  high: '#16A34A',
+  mid: '#2F63FF',
+  low: '#D97706',
+  critical: '#DC2626',
+};
+
 export function getBatteryBandCounts(snapshots) {
   const bands = [
-    { id: 'high', label: 'Above 70%', count: 0, color: '#2F63FF' },
-    { id: 'mid', label: '50–70%', count: 0, color: '#111111' },
-    { id: 'low', label: '30–49%', count: 0, color: '#D97706' },
-    { id: 'critical', label: 'Under 30%', count: 0, color: '#DC2626' },
+    { id: 'high', label: 'Above 70%', count: 0, color: BATTERY_BAND_COLORS.high },
+    { id: 'mid', label: '50–70%', count: 0, color: BATTERY_BAND_COLORS.mid },
+    { id: 'low', label: '30–49%', count: 0, color: BATTERY_BAND_COLORS.low },
+    { id: 'critical', label: 'Under 30%', count: 0, color: BATTERY_BAND_COLORS.critical },
   ];
   for (const s of snapshots) {
     if (s.batteryPct > 70) bands[0].count += 1;

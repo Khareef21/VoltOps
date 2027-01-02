@@ -1,0 +1,284 @@
+/* Sticky scroll stage. The track is tall, and the stage pins to the top while you scroll. */
+.vss-track {
+  position: relative;
+}
+
+.vss-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(16px, 5vh, 64px) clamp(20px, 5vw, 64px);
+  overflow: hidden;
+}
+
+/* Left column: heading, vehicle list, progress rail */
+.vss-title {
+  margin: 0;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+}
+
+.vss-sub {
+  margin: 10px 0 0;
+  opacity: 0.7;
+  font-size: 15px;
+}
+
+.vss-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+.vss-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: opacity 0.35s ease, background-color 0.35s ease,
+    border-color 0.35s ease, transform 0.35s ease;
+}
+
+.vss-item:hover {
+  opacity: 0.85;
+}
+
+.vss-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.vss-item.is-active {
+  opacity: 1;
+  transform: translateX(6px);
+  background: rgba(127, 127, 127, 0.12);
+  border-color: rgba(127, 127, 127, 0.25);
+}
+
+.vss-item small {
+  font-weight: 500;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.vss-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+.vss-rail {
+  position: relative;
+  height: 3px;
+  margin-top: 28px;
+  border-radius: 3px;
+  background: rgba(127, 127, 127, 0.25);
+  overflow: hidden;
+}
+
+.vss-rail span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: currentColor;
+  transition: width 0.15s linear;
+}
+
+/* Right column: the vehicle card */
+.vss-card {
+  max-width: 640px;
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: 24px;
+  background: rgba(127, 127, 127, 0.08);
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  animation: vss-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes vss-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.vss-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.vss-card h3 {
+  margin: 10px 0 4px;
+  font-size: clamp(34px, 5vw, 56px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.vss-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.vss-muted {
+  margin: 0;
+  opacity: 0.7;
+}
+
+.vss-big {
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.vss-big span {
+  font-size: 0.5em;
+  opacity: 0.6;
+  margin-left: 2px;
+}
+
+/* Battery bar: fill is scroll-linked, marker shows the target */
+.vss-bar {
+  position: relative;
+  height: 16px;
+  margin-top: 28px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.22);
+}
+
+.vss-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--c);
+}
+
+.vss-target {
+  position: absolute;
+  top: -7px;
+  width: 3px;
+  height: 30px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: opacity 0.3s ease;
+}
+
+.vss-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 13px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.vss-note {
+  margin: 24px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.vss-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 28px 0 0;
+}
+
+.vss-stats > div {
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(127, 127, 127, 0.1);
+}
+
+.vss-stats dt {
+  font-size: 12px;
+  opacity: 0.65;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.vss-stats dd {
+  margin: 6px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* Static layout: phones and reduced motion */
+.vss-static {
+  padding: 48px clamp(20px, 5vw, 64px);
+}
+
+.vss-static-grid {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.vss-static .vss-card {
+  max-width: 100%;
+  animation: none;
+}
+
+/* Short screens: tighten spacing so the card fits in the pinned stage */
+@media (max-height: 760px) {
+  .vss-sub {
+    display: none;
+  }
+  .vss-note {
+    margin-top: 14px;
+  }
+  .vss-stats {
+    margin-top: 16px;
+  }
+  .vss-card h3 {
+    font-size: 34px;
+  }
+  .vss-bar {
+    margin-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vss-card,
+  .vss-item,
+  .vss-rail span {
+    animation: none;
+    transition: none;
+  }
+}

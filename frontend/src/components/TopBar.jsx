@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRightIcon, CloseIcon, MenuIcon } from './Icons.jsx';
+import { FloatingPillNav } from './FloatingPillNav.jsx';
 import { ThemeToggle } from './ThemeToggle.jsx';
 
 const PRIMARY_NAV = [
@@ -26,6 +27,13 @@ export function TopBar({
     onSelectPage(id);
     onCloseMobile?.();
   };
+  const navItems = PRIMARY_NAV.map((item) => ({
+    ...item,
+    label:
+      item.id === 'alerts' && alertCount > 0
+        ? `${item.label} (${alertCount})`
+        : item.label,
+  }));
 
   return (
     <>
@@ -38,26 +46,11 @@ export function TopBar({
           VoltOps
         </button>
 
-        <nav className="kv-nav-links" aria-label="Primary navigation">
-          {PRIMARY_NAV.map((item) => {
-            const isActive = activePage === item.id;
-            const label =
-              item.id === 'alerts' && alertCount > 0
-                ? `${item.label} (${alertCount})`
-                : item.label;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`kv-nav-link${isActive ? ' active' : ''}`}
-                onClick={() => handleSelect(item.id)}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </nav>
+        <FloatingPillNav
+          items={navItems}
+          activeId={activePage}
+          onChange={handleSelect}
+        />
 
         <div className="kv-topbar-actions">
           <ThemeToggle />

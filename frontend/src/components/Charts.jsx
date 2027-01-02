@@ -76,15 +76,22 @@ export function FleetStatusDonut({ segments = [], total = 0 }) {
  * Horizontal battery distribution bars inspired by the reference "Live Fleet SoC" card.
  */
 export function BatteryBreakdownBars({ bands = [], total = 0 }) {
-  const safeTotal = Math.max(1, total);
+  const fleetTotal = total > 0 ? total : bands.reduce((sum, band) => sum + band.count, 0);
   return (
     <div className="battery-bands">
       {bands.map((band) => {
-        const pct = Math.min(100, Math.round((band.count / safeTotal) * 100));
+        const pct = fleetTotal > 0 ? Math.min(100, (band.count / fleetTotal) * 100) : 0;
         return (
           <div key={band.id} className="battery-band-row">
             <div className="battery-band-head">
-              <span className="battery-band-label">{band.label}</span>
+              <span className="battery-band-label">
+                <span
+                  className="legend-swatch"
+                  style={{ backgroundColor: band.color }}
+                  aria-hidden="true"
+                />
+                {band.label}
+              </span>
               <span className="battery-band-count tabular-nums">
                 {band.count} {band.count === 1 ? 'vehicle' : 'vehicles'}
               </span>

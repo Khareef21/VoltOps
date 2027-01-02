@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   HERO_MEDIA_SRC,
-  formatClockFromSlot,
-  formatSoc,
   getBatteryBandCounts,
   getPlainStatus,
   getReadinessSegments,
@@ -11,7 +9,6 @@ import {
 import { BatteryBreakdownBars, FleetStatusDonut } from './Charts.jsx';
 import {
   ActivityIcon,
-  AlertTriangleIcon,
   ArrowRightIcon,
   BatteryChargingIcon,
   CheckCircleIcon,
@@ -19,6 +16,68 @@ import {
   TruckIcon,
   ZapPlugIcon,
 } from './Icons.jsx';
+import VehicleScrollShowcase from './VehicleScrollShowcase.jsx';
+
+const DEPARTURE_BASE_MINUTES = 6 * 60;
+
+function slotToMinutesFromMidnight(slot, baseMinutes = DEPARTURE_BASE_MINUTES) {
+  const num = Number(slot);
+  if (!Number.isFinite(num)) return 0;
+  return (baseMinutes + Math.round(num * 15)) % (24 * 60);
+}
+
+function mapSnapshotToShowcaseVehicle(snap) {
+  const batteryPct = Math.round(Number(snap.batteryPct) * 10) / 10;
+  const targetPct = Math.round(Number(snap.targetPct) * 10) / 10;
+  const gap = Math.max(0, targetPct - batteryPct);
+  const departureSlot = Number(snap.vehicle?.departure_slot);
+  const priority = Number(snap.vehicle?.priority || 0);
+  const hasFault = Boolean(snap.bayStatusRaw && /fault|error|stop/i.test(snap.bayStatusRaw));
+  const hasOverload = Boolean(snap.reading?.overload_active);
+  const hasIncompletePlan = Boolean(
+    snap.readiness &&
+      (!snap.readiness.ready || Number(snap.readiness.unscheduled_power_steps) > 0),
+  );
+  const isUrgent =
+    gap > 0 &&
+    (hasFault ||
+      hasOverload ||
+      batteryPct < 40 ||
+      (Number.isFinite(departureSlot) && departureSlot <= 16 && gap >= 15) ||
+      (priority >= 5 && gap >= 25));
+
+  let status;
+  let note;
+
+  if (gap <= 0) {
+    status = 'ready';
+    note = 'Battery has reached its target charge level.';
+  } else if (isUrgent) {
+    status = 'urgent';
+    note = hasFault
+      ? 'Charger issue reported. Please inspect before departure.'
+      : hasOverload
+        ? 'Charging speed reduced due to depot power limit.'
+        : 'Urgent charging required before departure.';
+  } else if (!snap.isScheduled || hasIncompletePlan) {
+    status = 'short';
+    note = hasIncompletePlan
+      ? 'Scheduled slots do not cover the full gap before departure.'
+      : 'Below its target. Add a charging slot before departure.';
+  } else {
+    status = 'planned';
+    note = 'Scheduled in your charging plan.';
+  }
+
+  return {
+    id: snap.vehicle.id,
+    departureMin: slotToMinutesFromMidnight(snap.vehicle.departure_slot),
+    batteryPct,
+    targetPct,
+    status,
+    note,
+  };
+}
 
 export function OverviewView({
   scenario,
@@ -29,7 +88,6 @@ export function OverviewView({
   depotName = 'Central Delivery Hub',
   onCreatePlan,
   onNavigate,
-  onOpenVehicle,
   alertCount,
 }) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
@@ -59,19 +117,10 @@ export function OverviewView({
   const statusSegments = getReadinessSegments(snapshots);
   const batteryBands = getBatteryBandCounts(snapshots);
 
-  const attentionList = [...snapshots].sort((a, b) => {
-    const rank = (s) => {
-      const id = getPlainStatus(s).id;
-      if (id === 'needs-attention') return 0;
-      if (id === 'urgent') return 1;
-      if (id === 'waiting') return 2;
-      if (id === 'charging') return 3;
-      return 4;
-    };
-    const rDiff = rank(a) - rank(b);
-    if (rDiff !== 0) return rDiff;
-    return Number(a.vehicle.departure_slot) - Number(b.vehicle.departure_slot);
-  });
+  const showcaseVehicles = useMemo(
+    () => snapshots.map(mapSnapshotToShowcaseVehicle),
+    [snapshots],
+  );
 
   const stripPillars = [
     {
@@ -381,82 +430,10 @@ export function OverviewView({
           </div>
         </section>
 
-        {/* Vehicles That Need Attention */}
-        <section className="card">
-          <div className="card-head">
-            <div>
-              <h2 className="card-title">Vehicles That Need Attention</h2>
-              <p className="card-subtitle">
-                Most urgent vehicles are listed first. Click any vehicle for details.
-              </p>
-            </div>
-            <button type="button" className="link-action" onClick={() => onNavigate('vehicles')}>
-              View all vehicles <ChevronRightIcon size={15} />
-            </button>
-          </div>
-
-          <div className="attention-list">
-            {attentionList.map((snap) => {
-              const st = getPlainStatus(snap);
-              const pct = Math.max(0, Math.min(100, snap.batteryPct));
-              const targetPct = Math.max(0, Math.min(100, snap.targetPct));
-              return (
-                <button
-                  key={snap.vehicle.id}
-                  type="button"
-                  className="attention-row"
-                  onClick={() => onOpenVehicle(snap.vehicle.id, attentionList)}
-                >
-                  <div className="attention-id">
-                    <span className={`attention-icon tone-${st.tone}`} aria-hidden="true">
-                      {st.tone === 'danger' ? (
-                        <AlertTriangleIcon size={17} />
-                      ) : st.tone === 'success' ? (
-                        <CheckCircleIcon size={17} />
-                      ) : (
-                        <BatteryChargingIcon size={17} />
-                      )}
-                    </span>
-                    <div>
-                      <strong>{snap.vehicle.id}</strong>
-                      <span className="attention-sub tabular-nums">
-                        Departure: {formatClockFromSlot(snap.vehicle.departure_slot)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="attention-battery">
-                    <div className="attention-battery-meta">
-                      <span className="tabular-nums">
-                        Battery: <strong>{formatSoc(snap.batteryPct)}</strong>
-                      </span>
-                      <span className="tabular-nums">Target: {formatSoc(snap.targetPct)}</span>
-                    </div>
-                    <div className="progress-track">
-                      <div
-                        className={`progress-fill fill-${st.tone}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                      <span
-                        className="progress-target"
-                        style={{ left: `${targetPct}%` }}
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="attention-status">
-                    <span className={`status-label-text tone-${st.tone}`}>{st.label}</span>
-                    <small>{st.detail}</small>
-                  </div>
-
-                  <ChevronRightIcon size={17} className="attention-chevron" />
-                </button>
-              );
-            })}
-          </div>
-        </section>
       </div>
+
+      {/* Vehicles That Need Attention — Scroll Showcase */}
+      <VehicleScrollShowcase vehicles={showcaseVehicles} />
     </div>
   );
 }

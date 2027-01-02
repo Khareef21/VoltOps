@@ -7,13 +7,19 @@ export function FloatingPillNav({ items, activeId, onChange }) {
   const hasMeasuredRef = useRef(false);
 
   const measure = useCallback(() => {
+    const navEl = navRef.current;
     const activeBtn = btnRefs.current[activeId];
-    if (!activeBtn) return;
-    const left = activeBtn.offsetLeft;
-    const width = activeBtn.offsetWidth;
+    if (!navEl) return;
+    if (!activeBtn) {
+      setPill((current) => ({ ...current, width: 0, ready: hasMeasuredRef.current }));
+      return;
+    }
+
+    const navRect = navEl.getBoundingClientRect();
+    const activeRect = activeBtn.getBoundingClientRect();
     setPill({
-      left,
-      width,
+      left: activeRect.left - navRect.left,
+      width: activeRect.width,
       ready: hasMeasuredRef.current,
     });
     hasMeasuredRef.current = true;
@@ -45,13 +51,6 @@ export function FloatingPillNav({ items, activeId, onChange }) {
       observer?.disconnect();
     };
   }, [measure]);
-
-  useEffect(() => {
-    const activeBtn = btnRefs.current[activeId];
-    if (activeBtn && typeof activeBtn.scrollIntoView === 'function' && window.innerWidth <= 820) {
-      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
-  }, [activeId]);
 
   return (
     <nav ref={navRef} className="topbar-nav" aria-label="Primary navigation">

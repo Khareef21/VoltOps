@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRightIcon, CloseIcon, MenuIcon } from './Icons.jsx';
+import { ThemeToggle } from './ThemeToggle.jsx';
 
 const PRIMARY_NAV = [
   { id: 'overview', label: 'Overview' },
@@ -59,6 +60,7 @@ export function TopBar({
         </nav>
 
         <div className="kv-topbar-actions">
+          <ThemeToggle />
           <button
             type="button"
             className="kv-cta-pill"

@@ -1,7 +1,7 @@
 export const LIVE_TELEMETRY_TTL_MS = 15000;
 export const BAY_BY_VEHICLE = { 'EV-01': 'BAY-01' };
 
-export const HERO_MEDIA_SRC = '/assets/ev-depot-hero.jpg';
+export const HERO_MEDIA_SRC = '/assets/ev-depot-hero.png';
 
 export const VEHICLE_FINISHES = [
   {

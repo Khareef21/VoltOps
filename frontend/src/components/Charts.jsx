@@ -45,7 +45,7 @@ export function FleetStatusDonut({ segments = [], total = 0 }) {
             cy="80"
             r={radius}
             fill="none"
-            stroke="#E9E9E9"
+            stroke="var(--chart-donut-track)"
             strokeWidth={strokeWidth}
           />
           {slices.map((slice) => (
@@ -155,7 +155,7 @@ export function PowerDemandChart({ buckets = [], siteLimitKw = 14 }) {
                 y1={y}
                 x2={width - pad.right}
                 y2={y}
-                stroke="#E5E5E5"
+                stroke="var(--chart-grid)"
                 strokeWidth="1"
               />
               <text
@@ -163,7 +163,7 @@ export function PowerDemandChart({ buckets = [], siteLimitKw = 14 }) {
                 y={y + 4}
                 textAnchor="end"
                 fontSize="11"
-                fill="#555555"
+                fill="var(--chart-axis)"
                 fontFamily="JetBrains Mono, monospace"
               >
                 {tick}
@@ -193,7 +193,7 @@ export function PowerDemandChart({ buckets = [], siteLimitKw = 14 }) {
                 width={barW}
                 height={plotH}
                 rx="0"
-                fill={isHovered ? '#E9E9E9' : '#F4F4F4'}
+                fill={isHovered ? 'var(--chart-donut-track)' : 'var(--chart-track)'}
               />
               <rect
                 x={x}
@@ -201,14 +201,14 @@ export function PowerDemandChart({ buckets = [], siteLimitKw = 14 }) {
                 width={barW}
                 height={barH}
                 rx="0"
-                fill={isOver ? '#DC2626' : isHovered ? '#111111' : '#2F63FF'}
+                fill={isOver ? '#DC2626' : isHovered ? 'var(--ink)' : 'var(--blue)'}
               />
               <text
                 x={cx}
                 y={height - 14}
                 textAnchor="middle"
                 fontSize="10.5"
-                fill="#444444"
+                fill="var(--chart-axis)"
                 fontFamily="JetBrains Mono, monospace"
               >
                 {bucket.label}
@@ -233,7 +233,7 @@ export function PowerDemandChart({ buckets = [], siteLimitKw = 14 }) {
           textAnchor="end"
           fontSize="11"
           fontWeight="600"
-          fill="#B91C1C"
+          fill="var(--danger)"
         >
           Depot limit · {siteLimitKw} kW
         </text>
@@ -300,8 +300,8 @@ export function PowerDistributionChart({ buckets = [], vehicles = [], siteLimitK
           const y = yFor(tick);
           return (
             <g key={tick}>
-              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="#E5E5E5" strokeWidth="1" />
-              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#555555" fontFamily="JetBrains Mono, monospace">
+              <line x1={pad.left} y1={y} x2={width - pad.right} y2={y} stroke="var(--chart-grid)" strokeWidth="1" />
+              <text x={pad.left - 8} y={y + 4} textAnchor="end" fontSize="11" fill="var(--chart-axis)" fontFamily="JetBrains Mono, monospace">
                 {tick}
               </text>
             </g>
@@ -326,7 +326,7 @@ export function PowerDistributionChart({ buckets = [], vehicles = [], siteLimitK
                 width={barW}
                 height={plotH}
                 rx="0"
-                fill={hoverIdx === bIdx ? '#E9E9E9' : '#F4F4F4'}
+                fill={hoverIdx === bIdx ? 'var(--chart-donut-track)' : 'var(--chart-track)'}
               />
               {vehicles.map((v, vIdx) => {
                 const kw = Number(bucket.vehicleKw[v.id] || 0);
@@ -346,7 +346,7 @@ export function PowerDistributionChart({ buckets = [], vehicles = [], siteLimitK
                   />
                 );
               })}
-              <text x={cx} y={height - 14} textAnchor="middle" fontSize="10.5" fill="#444444" fontFamily="JetBrains Mono, monospace">
+              <text x={cx} y={height - 14} textAnchor="middle" fontSize="10.5" fill="var(--chart-axis)" fontFamily="JetBrains Mono, monospace">
                 {bucket.label}
               </text>
             </g>
